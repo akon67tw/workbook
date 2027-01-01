@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>批次列印 課文生字簿</title>
+<style id="dynamicPageStyle">
+  @page {
+    size: A4 portrait;
+    margin: 10mm 10mm 8mm 8mm;
+  }
+</style>
+<style>
+  :root {
+    --bg: #f3f5f8;
+    --card: #ffffff;
+    --border: #d8dee6;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --ok: #15803d;
+    --text: #1e293b;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .layout {
+    display: flex;
+    min-height: 100vh;
+    align-items: flex-start;
+  }
+  aside.sidebar {
+    width: 340px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 2px 0 10px rgba(15, 23, 42, 0.04);
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .nav-link:hover {
+    background: #e2e8f0;
+  }
+  .side-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .side-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .link-btn {
+    border: none;
+    background: none;
+    color: var(--accent);
+    font-size: 12px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+  }
+  .link-btn:hover { text-decoration: underline; }
+
+  .sem-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  details.sem-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #f8fafc;
+    overflow: hidden;
+  }
+  summary.sem-head {
+    list-style: none;
+    cursor: pointer;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 13.5px;
+    background: #fff;
+    border-bottom: 1px solid transparent;
+    user-select: none;
+  }
+  details.sem-box[open] summary.sem-head {
+    border-bottom-color: var(--border);
+  }
+  summary.sem-head::-webkit-details-marker { display: none; }
+  .sem-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sem-caret {
+    font-size: 11px;
+    color: var(--muted);
+    transition: transform 0.15s;
+  }
+  details.sem-box[open] .sem-caret {
+    transform: rotate(90deg);
+  }
+  .sem-count {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: var(--muted);
+  }
+  .sem-count.has-sel {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+  .sem-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tiny-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-size: 11.5px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tiny-btn:hover { background: #e2e8f0; }
+
+  .lesson-checks {
+    padding: 6px 8px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  label.les-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    background: transparent;
+    transition: background 0.1s;
+  }
+  label.les-item:hover {
+    background: #e2e8f0;
+  }
+  label.les-item.checked {
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-weight: 600;
+  }
+  label.les-item input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .mode-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+  }
+  label.mode-check {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    padding: 3px 4px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  label.mode-check:hover { background: #e2e8f0; }
+  label.mode-check input {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  select#orderSelect {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 12.5px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .print-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 9px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .print-opts-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .opt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .opt-row input[type="range"] {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--accent);
+  }
+  .opt-val {
+    width: 42px;
+    text-align: right;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .opt-margins {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .opt-margins label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    color: var(--text);
+  }
+  .opt-margins input[type="number"] {
+    width: 50px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 2px 4px;
+    font-size: 12px;
+    font-family: inherit;
+    text-align: right;
+  }
+
+  .btn {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    font-family: inherit;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Right Preview Workspace */
+  main.preview-wrap {
+    flex: 1;
+    min-width: 0;
+    padding: 16px 20px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .batch-banner {
+    width: 100%;
+    max-width: 190mm;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .banner-stats {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .banner-hint {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .sheets-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+  }
+  .sheet-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .sheet-caption {
+    align-self: flex-start;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #334155;
+    background: #e2e8f0;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .empty-state {
+    background: var(--card);
+    border: 1px dashed #94a3b8;
+    border-radius: 10px;
+    padding: 40px 28px;
+    text-align: center;
+    color: var(--muted);
+    max-width: 480px;
+    margin-top: 24px;
+    line-height: 1.7;
+  }
+
+  /* Worksheet Table (identical to index.html) */
+  .sheet {
+    background: #fff;
+    width: 190mm;
+    padding: 8mm 10mm;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.09);
+    border-radius: 4px;
+    display: flex;
+    justify-content: center;
+    font-family: "DFKai-SB", "標楷體", serif;
+  }
+  table.wb {
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  table.wb td {
+    border: 0.7pt solid #333333;
+    padding: 0;
+    vertical-align: middle;
+    text-align: center;
+    user-select: none;
+  }
+  table.wb tr.mid-top td {
+    border-bottom: 2.2pt double #333333;
+  }
+  table.wb td.big {
+    width: 20mm;
+    height: 20mm;
+    font-size: 40pt;
+    line-height: 1;
+    color: #000;
+  }
+  table.wb td.zh {
+    width: 8mm;
+    height: 20mm;
+    padding: 0;
+  }
+  .zy-box {
+    width: 8mm;
+    height: 20mm;
+    position: relative;
+  }
+  .zy-sym {
+    position: absolute;
+    left: 0;
+    right: 0.8mm;
+    font-size: 12pt;
+    line-height: 1;
+    text-align: center;
+    font-family: "DFKai-SB", "標楷體", serif;
+    color: #000;
+  }
+  .zy-sym.no-tone { right: 0; }
+  .zy-dot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    font-size: 4.5pt;
+    line-height: 1;
+    text-align: center;
+    font-family: "Microsoft JhengHei", "PMingLiU", sans-serif;
+    color: #000;
+  }
+  .zy-tone {
+    position: absolute;
+    left: 4.9mm;
+    font-size: 10pt;
+    line-height: 1;
+    font-family: "DFKai-SB", "標楷體", serif;
+    font-weight: bold;
+    color: #000;
+  }
+
+  @media print {
+    body { background: #fff; }
+    .layout { display: block; min-height: 0; }
+    aside.sidebar, .batch-banner, .sheet-caption, .empty-state { display: none !important; }
+    main.preview-wrap {
+      display: block;
+      padding: 0;
+    }
+    .sheets-stack {
+      display: block;
+    }
+    .sheet-item {
+      display: block;
+      margin: 0;
+      page-break-after: always;
+    }
+    .sheet-item:last-child {
+      page-break-after: auto;
+    }
+    .sheet {
+      width: 100%;
+      padding: 0;
+      margin: 0;
+      box-shadow: none;
+      border-radius: 0;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-start;
+    }
+    .sheet table.wb {
+      transform: scale(var(--print-scale, 0.90));
+      transform-origin: top right;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <span>批次列印 課文生字簿</span>
+      <a class="nav-link" href="index.html">← 單課模式</a>
+    </div>
+
+    <div class="side-group">
+      <div class="side-head">
+        <span class="side-label">1. 勾選要列印的課文（可跨學期）</span>
+        <button class="link-btn" id="clearAllLessonsBtn" type="button">全部清空</button>
+      </div>
+      <div class="sem-list" id="semList"></div>
+    </div>
+
+    <div class="side-group">
+      <span class="side-label">2. 選擇要印出的版本（可複選）</span>
+      <div class="mode-box" id="modeChecks">
+        <label class="mode-check"><input type="checkbox" value="full" checked> 1. 完整版</label>
+        <label class="mode-check"><input type="checkbox" value="zhuyin_only"> 2. 看注音寫國字</label>
+        <label class="mode-check"><input type="checkbox" value="hanzi_only"> 3. 看國字寫注音</label>
+      </div>
+    </div>
+
+    <div class="side-group">
+      <label class="side-label" for="orderSelect">3. 多版本排列順序</label>
+      <select id="orderSelect">
+        <option value="by_lesson">依課文（同課印完各版，再換下一課）</option>
+        <option value="by_mode">依版本（同版印完各課，再換下一版）</option>
+      </select>
+    </div>
+
+    <div class="print-opts">
+      <div class="print-opts-head">
+        <span>列印調整</span>
+        <button class="link-btn" id="resetPrintOptsBtn" type="button">恢復預設</button>
+      </div>
+      <div class="opt-row">
+        <span>縮放</span>
+        <input type="range" id="printScaleInput" min="70" max="100" step="1" value="90">
+        <span class="opt-val" id="printScaleVal">90%</span>
+      </div>
+      <div class="opt-margins">
+        <label>上(mm)<input type="number" id="printTopInput" min="0" max="25" step="1" value="10"></label>
+        <label>右(mm)<input type="number" id="printRightInput" min="0" max="25" step="1" value="10"></label>
+      </div>
+    </div>
+
+    <button class="btn primary" id="printBatchBtn" type="button">一口氣下載／列印 PDF（0 頁）</button>
+  </aside>
+
+  <main class="preview-wrap">
+    <div class="batch-banner">
+      <div class="banner-stats" id="bannerStats">已選 0 課 × 1 種版本 ＝ 共 0 頁</div>
+      <div class="banner-hint">每頁固定獨立分頁，按下「一口氣下載／列印 PDF」即可一次輸出全部頁面</div>
+    </div>
+    <div class="sheets-stack" id="sheetsStack"></div>
+  </main>
+</div>
+
+<script src="lessons_2a.js"></script>
+<script src="lessons_2b.js"></script>
+<script src="lessons_3a.js"></script>
+<script src="lessons_3b.js"></script>
+<script>
+const SEMESTERS = [
+  { id: "2a", label: "康軒 二上", short: "康軒二上", lessons: window.LESSONS_2A || [] },
+  { id: "2b", label: "康軒 二下", short: "康軒二下", lessons: window.LESSONS_2B || [] },
+  { id: "3a", label: "翰林 三上", short: "翰林三上", lessons: window.LESSONS_3A || [] },
+  { id: "3b", label: "翰林 三下", short: "翰林三下", lessons: window.LESSONS_3B || [] },
+];
+const MODE_META = [
+  { id: "full", name: "1. 完整版" },
+  { id: "zhuyin_only", name: "2. 看注音寫國字" },
+  { id: "hanzi_only", name: "3. 看國字寫注音" },
+];
+const PUNCT = new Set([..."，。、？！：；「」『』（）《》〈〉—…‧·﹁﹂﹃﹄︵︶︽︾︿﹀︱⋮"]);
+const VPUNCT = {"「":"﹁","」":"﹂","『":"﹃","』":"﹄","（":"︵","）":"︶","《":"︽","》":"︾","〈":"︿","〉":"﹀","—":"︱","…":"⋮"};
+
+const DEFAULT_PRINT_OPTS = { scale: 90, top: 10, right: 10 };
+const BATCH_STATE_KEY = "wb_batch_state_v1";
+
+const dynamicPageStyle = document.getElementById("dynamicPageStyle");
+const printScaleInput = document.getElementById("printScaleInput");
+const printScaleVal = document.getElementById("printScaleVal");
+const printTopInput = document.getElementById("printTopInput");
+const printRightInput = document.getElementById("printRightInput");
+const resetPrintOptsBtn = document.getElementById("resetPrintOptsBtn");
+const semList = document.getElementById("semList");
+const modeChecks = document.getElementById("modeChecks");
+const orderSelect = document.getElementById("orderSelect");
+const clearAllLessonsBtn = document.getElementById("clearAllLessonsBtn");
+const printBatchBtn = document.getElementById("printBatchBtn");
+const bannerStats = document.getElementById("bannerStats");
+const sheetsStack = document.getElementById("sheetsStack");
+
+function loadPrintOpts() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("wb_print_opts_v2") || "null");
+    if (saved && typeof saved.scale === "number") return saved;
+  } catch {}
+  return { ...DEFAULT_PRINT_OPTS };
+}
+
+function applyPrintOpts(opts) {
+  const scale = Math.min(100, Math.max(70, Number(opts.scale) || 90));
+  const top = Math.min(25, Math.max(0, Number(opts.top ?? 10)));
+  const right = Math.min(25, Math.max(0, Number(opts.right ?? 10)));
+  printScaleInput.value = String(scale);
+  printScaleVal.textContent = `${scale}%`;
+  printTopInput.value = String(top);
+  printRightInput.value = String(right);
+  document.documentElement.style.setProperty("--print-scale", (scale / 100).toFixed(2));
+  dynamicPageStyle.textContent = `@page { size: A4 portrait; margin: ${top}mm ${right}mm 8mm 8mm; }`;
+  try {
+    localStorage.setItem("wb_print_opts_v2", JSON.stringify({ scale, top, right }));
+  } catch {}
+}
+
+applyPrintOpts(loadPrintOpts());
+[printScaleInput, printTopInput, printRightInput].forEach(el => {
+  el.addEventListener("input", () => {
+    applyPrintOpts({
+      scale: Number(printScaleInput.value),
+      top: Number(printTopInput.value),
+      right: Number(printRightInput.value),
+    });
+  });
+});
+resetPrintOptsBtn.addEventListener("click", () => applyPrintOpts({ ...DEFAULT_PRINT_OPTS }));
+
+function loadBatchState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(BATCH_STATE_KEY) || "null");
+    if (raw && typeof raw === "object") return raw;
+  } catch {}
+  return {};
+}
+
+const savedBatch = loadBatchState();
+const selectedKeys = new Set(Array.isArray(savedBatch.keys) ? savedBatch.keys : ["2a:L01"]);
+const selectedModes = new Set(Array.isArray(savedBatch.modes) && savedBatch.modes.length ? savedBatch.modes : ["full"]);
+let orderMode = savedBatch.order === "by_mode" ? "by_mode" : "by_lesson";
+const openSems = new Set(Array.isArray(savedBatch.openSems) && savedBatch.openSems.length ? savedBatch.openSems : ["2a"]);
+
+function saveBatchState() {
+  try {
+    localStorage.setItem(BATCH_STATE_KEY, JSON.stringify({
+      keys: [...selectedKeys],
+      modes: [...selectedModes],
+      order: orderMode,
+      openSems: [...openSems],
+    }));
+  } catch {}
+}
+
+function normalizeZhuyin(z) {
+  let s = (z || "").trim().replace(/\u4e00/g, "\u3127");
+  if (!s) return "";
+  if (s.includes("˙")) s = "˙" + s.replace(/˙/g, "");
+  return s;
+}
+
+function splitZhuyin(z) {
+  const s = normalizeZhuyin(z);
+  if (!s) return ["", ""];
+  if (s.startsWith("˙")) return [s.slice(1), "˙"];
+  const last = s[s.length - 1];
+  if ("ˊˇˋ".includes(last)) return [s.slice(0, -1), last];
+  return [s, ""];
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function renderZhuyinHtml(zhuyin) {
+  const [bopo, tone] = splitZhuyin(zhuyin);
+  if (!bopo && !tone) return "";
+  const chars = [...bopo];
+  const n = chars.length;
+  let html = '<div class="zy-box">';
+  if (tone === "˙") {
+    let dotTop = 1.4, ys = [4.2, 8.8, 13.4];
+    if (n === 1) { dotTop = 4.6; ys = [8.0]; }
+    else if (n === 2) { dotTop = 2.8; ys = [5.6, 11.2]; }
+    html += `<div class="zy-dot" style="top:${dotTop}mm">●</div>`;
+    chars.forEach((c, idx) => {
+      html += `<div class="zy-sym no-tone" style="top:${ys[idx]}mm">${escapeHtml(c)}</div>`;
+    });
+    return html + "</div>";
+  }
+  let ys = [3.0, 7.8, 12.6];
+  if (n === 1) ys = [7.8];
+  else if (n === 2) ys = [5.0, 10.6];
+  const cls = tone ? "zy-sym" : "zy-sym no-tone";
+  chars.forEach((c, idx) => {
+    html += `<div class="${cls}" style="top:${ys[idx]}mm">${escapeHtml(c)}</div>`;
+  });
+  if (tone) {
+    const toneTop = (ys[ys.length - 1] - 0.2).toFixed(1);
+    html += `<div class="zy-tone" style="top:${toneTop}mm">${escapeHtml(tone)}</div>`;
+  }
+  return html + "</div>";
+}
+
+function buildTableHtml(lesson, mode) {
+  const body = lesson.items.map(([rawCh, rawZy]) => {
+    const ch = VPUNCT[rawCh] || rawCh;
+    const isPunct = PUNCT.has(ch);
+    let showCh = ch;
+    let showZy = isPunct ? "" : rawZy;
+    if (mode === "zhuyin_only" && !isPunct) showCh = "";
+    if (mode === "hanzi_only" && !isPunct) showZy = "";
+    return { showCh, showZy };
+  });
+
+  const title = lesson.lesson_items.map(([rawCh, rawZy]) => ({
+    showCh: rawCh,
+    showZy: rawZy,
+  }));
+
+  let rowsHtml = "";
+  for (let r = 0; r < 10; r++) {
+    const trCls = r === 4 ? ' class="mid-top"' : "";
+    let tds = "";
+    for (let pairIdx = 0; pairIdx < 5; pairIdx++) {
+      const readingCol = 4 - pairIdx;
+      const itemIdx = readingCol * 10 + r;
+      if (itemIdx < body.length) {
+        const cell = body[itemIdx];
+        tds += `<td class="big">${escapeHtml(cell.showCh)}</td>`;
+        tds += `<td class="zh">${renderZhuyinHtml(cell.showZy)}</td>`;
+      } else {
+        tds += `<td class="big"></td><td class="zh"></td>`;
+      }
+    }
+    const tCell = title[r] || { showCh: "", showZy: "" };
+    tds += `<td class="big">${escapeHtml(tCell.showCh)}</td>`;
+    tds += `<td class="zh">${renderZhuyinHtml(tCell.showZy)}</td>`;
+    rowsHtml += `<tr${trCls}>${tds}</tr>`;
+  }
+  return `<table class="wb">${rowsHtml}</table>`;
+}
+
+function buildSidebarSemesters() {
+  semList.innerHTML = "";
+  SEMESTERS.forEach(sem => {
+    const details = document.createElement("details");
+    details.className = "sem-box";
+    details.open = openSems.has(sem.id);
+    details.addEventListener("toggle", () => {
+      if (details.open) openSems.add(sem.id);
+      else openSems.delete(sem.id);
+      saveBatchState();
+    });
+
+    const selectedInSem = sem.lessons.filter(l => selectedKeys.has(`${sem.id}:${l.id}`)).length;
+    const summary = document.createElement("summary");
+    summary.className = "sem-head";
+    summary.innerHTML = `
+      <span class="sem-title-wrap">
+        <span class="sem-caret">▶</span>
+        <span>${escapeHtml(sem.label)}</span>
+        <span class="sem-count ${selectedInSem ? "has-sel" : ""}" data-sem-count="${sem.id}">${selectedInSem}/${sem.lessons.length}</span>
+      </span>
+      <span class="sem-actions">
+        <button type="button" class="tiny-btn" data-sem-all="${sem.id}">全選</button>
+        <button type="button" class="tiny-btn" data-sem-none="${sem.id}">全不選</button>
+      </span>
+    `;
+    summary.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        const isAll = btn.hasAttribute("data-sem-all");
+        sem.lessons.forEach(l => {
+          const k = `${sem.id}:${l.id}`;
+          if (isAll) selectedKeys.add(k);
+          else selectedKeys.delete(k);
+        });
+        if (isAll) openSems.add(sem.id);
+        syncSidebarCheckboxes();
+        renderBatch();
+      });
+    });
+
+    const grid = document.createElement("div");
+    grid.className = "lesson-checks";
+    sem.lessons.forEach(l => {
+      const k = `${sem.id}:${l.id}`;
+      const checked = selectedKeys.has(k);
+      const lbl = document.createElement("label");
+      lbl.className = "les-item" + (checked ? " checked" : "");
+      lbl.innerHTML = `<input type="checkbox" data-key="${k}" ${checked ? "checked" : ""}><span>${escapeHtml(l.label)}　${escapeHtml(l.title)}</span>`;
+      const cb = lbl.querySelector("input");
+      cb.addEventListener("change", () => {
+        if (cb.checked) selectedKeys.add(k);
+        else selectedKeys.delete(k);
+        syncSidebarCheckboxes();
+        renderBatch();
+      });
+      grid.appendChild(lbl);
+    });
+
+    details.appendChild(summary);
+    details.appendChild(grid);
+    semList.appendChild(details);
+  });
+}
+
+function syncSidebarCheckboxes() {
+  SEMESTERS.forEach(sem => {
+    let cnt = 0;
+    sem.lessons.forEach(l => {
+      const k = `${sem.id}:${l.id}`;
+      const isOn = selectedKeys.has(k);
+      if (isOn) cnt++;
+      const cb = semList.querySelector(`input[data-key="${k}"]`);
+      if (cb) {
+        cb.checked = isOn;
+        cb.closest("label").classList.toggle("checked", isOn);
+      }
+    });
+    const badge = semList.querySelector(`[data-sem-count="${sem.id}"]`);
+    if (badge) {
+      badge.textContent = `${cnt}/${sem.lessons.length}`;
+      badge.classList.toggle("has-sel", cnt > 0);
+    }
+  });
+}
+
+function getOrderedSelections() {
+  const lessons = [];
+  SEMESTERS.forEach(sem => {
+    sem.lessons.forEach(lesson => {
+      if (selectedKeys.has(`${sem.id}:${lesson.id}`)) {
+        lessons.push({ sem, lesson });
+      }
+    });
+  });
+  const modes = MODE_META.filter(m => selectedModes.has(m.id));
+  const pages = [];
+  if (orderMode === "by_mode") {
+    modes.forEach(mode => {
+      lessons.forEach(({ sem, lesson }) => pages.push({ sem, lesson, mode }));
+    });
+  } else {
+    lessons.forEach(({ sem, lesson }) => {
+      modes.forEach(mode => pages.push({ sem, lesson, mode }));
+    });
+  }
+  return { lessons, modes, pages };
+}
+
+function renderBatch() {
+  const { lessons, modes, pages } = getOrderedSelections();
+  const total = pages.length;
+
+  bannerStats.textContent = `已選 ${lessons.length} 課 × ${modes.length} 種版本 ＝ 共 ${total} 頁`;
+  printBatchBtn.textContent = `一口氣下載／列印 PDF（${total} 頁）`;
+  printBatchBtn.disabled = total === 0;
+
+  if (lessons.length === 1 && modes.length === 1) {
+    const p = pages[0];
+    document.title = `${p.sem.short}_${p.lesson.label}_${p.lesson.title}_${p.mode.name}`;
+  } else if (total > 0) {
+    document.title = `課文生字簿_批次列印_${lessons.length}課_共${total}頁`;
+  } else {
+    document.title = "批次列印 課文生字簿";
+  }
+
+  if (total === 0) {
+    sheetsStack.innerHTML = `
+      <div class="empty-state">
+        請在左側勾選至少 <strong>1 課</strong> 與 <strong>1 種練習版本</strong>，<br>
+        右側就會依序預覽所有頁面，按下藍色按鈕即可一次列印或匯出成單一 PDF！
+      </div>
+    `;
+    saveBatchState();
+    return;
+  }
+
+  sheetsStack.innerHTML = pages.map(({ sem, lesson, mode }, idx) => `
+    <div class="sheet-item">
+      <div class="sheet-caption">第 ${idx + 1} 頁／共 ${total} 頁｜${escapeHtml(sem.short)}・${escapeHtml(lesson.label)}《${escapeHtml(lesson.title)}》— ${escapeHtml(mode.name)}</div>
+      <div class="sheet">${buildTableHtml(lesson, mode.id)}</div>
+    </div>
+  `).join("");
+
+  saveBatchState();
+}
+
+modeChecks.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+  cb.checked = selectedModes.has(cb.value);
+  cb.addEventListener("change", () => {
+    if (cb.checked) selectedModes.add(cb.value);
+    else selectedModes.delete(cb.value);
+    renderBatch();
+  });
+});
+
+orderSelect.value = orderMode;
+orderSelect.addEventListener("change", () => {
+  orderMode = orderSelect.value;
+  renderBatch();
+});
+
+clearAllLessonsBtn.addEventListener("click", () => {
+  selectedKeys.clear();
+  syncSidebarCheckboxes();
+  renderBatch();
+});
+
+printBatchBtn.addEventListener("click", () => {
+  if (printBatchBtn.disabled) return;
+  window.print();
+});
+
+buildSidebarSemesters();
+renderBatch();
+</script>
+</body>
+</html>
