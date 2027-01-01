@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>康軒二上 課文生字簿</title>
+<style id="dynamicPageStyle">
+  @page {
+    size: A4 portrait;
+    margin: 10mm 10mm 8mm 8mm;
+  }
+</style>
+<style>
+  :root {
+    --bg: #f3f5f8;
+    --card: #ffffff;
+    --border: #d8dee6;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --ok: #15803d;
+    --text: #1e293b;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .layout {
+    display: flex;
+    min-height: 100vh;
+    align-items: flex-start;
+  }
+  aside.sidebar {
+    width: 248px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 2px 0 10px rgba(15, 23, 42, 0.04);
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .collapse-btn {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .collapse-btn:hover {
+    background: #e2e8f0;
+    color: var(--text);
+  }
+  .expand-fab {
+    display: none;
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 30;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+  }
+  .expand-fab:hover {
+    background: #ffffff;
+  }
+  body.sidebar-collapsed aside.sidebar {
+    display: none;
+  }
+  body.sidebar-collapsed .expand-fab {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .side-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .side-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  select#lessonSelect {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 8px;
+    font-size: 13.5px;
+    font-family: inherit;
+    font-weight: 600;
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .tabs {
+    display: flex;
+    flex-direction: column;
+    background: #eef2f7;
+    border-radius: 8px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .tabs button {
+    border: none;
+    background: transparent;
+    padding: 8px 11px;
+    font-size: 13px;
+    font-family: inherit;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--muted);
+    text-align: left;
+  }
+  .tabs button.active {
+    background: var(--card);
+    color: var(--text);
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .custom-tools {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+  }
+  .custom-tools.visible {
+    display: flex;
+  }
+  .custom-hint {
+    font-size: 11.5px;
+    color: #1e40af;
+    line-height: 1.3;
+  }
+  .mini-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 4px;
+  }
+  .mini-btn {
+    border: 1px solid #bfdbfe;
+    background: #fff;
+    color: #1e3a8a;
+    border-radius: 6px;
+    padding: 4px 5px;
+    font-size: 11px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .mini-btn:hover { background: #dbeafe; }
+
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .print-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 9px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .print-opts-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .link-reset {
+    border: none;
+    background: none;
+    color: var(--accent);
+    font-size: 11.5px;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 0;
+  }
+  .link-reset:hover { text-decoration: underline; }
+  .opt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .opt-row input[type="range"] {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--accent);
+  }
+  .opt-val {
+    width: 42px;
+    text-align: right;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .opt-margins {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .opt-margins label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    color: var(--text);
+  }
+  .opt-margins input[type="number"] {
+    width: 50px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 2px 4px;
+    font-size: 12px;
+    font-family: inherit;
+    text-align: right;
+  }
+  .btn {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .btn:hover { background: #f8fafc; }
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn.primary:hover { background: var(--accent-hover); }
+
+  .side-meta {
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .badge {
+    align-self: flex-start;
+    background: #dcfce7;
+    color: var(--ok);
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+
+  /* Middle Vocab Panel (between sidebar and sheet) */
+  .workspace {
+    flex: 1;
+    padding: 14px 16px 24px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 16px;
+    overflow-x: auto;
+  }
+  aside.vocab-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .vocab-head {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .vocab-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .vocab-sub {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .vocab-legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .leg-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .leg-dot.used {
+    background: #dcfce7;
+    border: 1.5px solid #16a34a;
+  }
+  .leg-dot.unused {
+    background: #f8fafc;
+    border: 1px dashed #94a3b8;
+  }
+  .vocab-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 20mm);
+    gap: 3px;
+  }
+  .vocab-cell {
+    width: 20mm;
+    height: 20mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "DFKai-SB", "標楷體", serif;
+    font-size: 40pt;
+    line-height: 1;
+    border-radius: 3px;
+    position: relative;
+  }
+  .vocab-cell.used {
+    background: #dcfce7;
+    border: 1.4pt solid #16a34a;
+    color: #000000;
+  }
+  .vocab-cell.unused {
+    background: #f8fafc;
+    border: 1pt dashed #cbd5e1;
+    color: #94a3b8;
+  }
+
+  .vocab-panel.hidden {
+    display: none;
+  }
+  .btn.toggle-active {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+  }
+  /* Right Worksheet Area */
+  main.preview-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .sheet {
+    background: #fff;
+    width: 190mm;
+    padding: 8mm 10mm;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.09);
+    border-radius: 4px;
+    display: flex;
+    justify-content: center;
+    font-family: "DFKai-SB", "標楷體", serif;
+  }
+  .print-only-sheets {
+    display: none;
+  }
+
+  table.wb {
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  table.wb td {
+    border: 0.7pt solid #333333;
+    padding: 0;
+    vertical-align: middle;
+    text-align: center;
+    user-select: none;
+  }
+  table.wb tr.mid-top td {
+    border-bottom: 2.2pt double #333333;
+  }
+  table.wb td.big {
+    width: 20mm;
+    height: 20mm;
+    font-size: 40pt;
+    line-height: 1;
+    color: #000;
+  }
+  table.wb td.zh {
+    width: 8mm;
+    height: 20mm;
+    padding: 0;
+  }
+  body.mode-custom table.wb td.editable-cell {
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  body.mode-custom table.wb td.editable-cell:hover {
+    background: #dbeafe;
+  }
+  body.mode-custom table.wb td.cell-hidden {
+    background: #f8fafc;
+  }
+  body.mode-custom table.wb td.cell-hidden:hover {
+    background: #e0f2fe;
+  }
+
+  .zy-box {
+    width: 8mm;
+    height: 20mm;
+    position: relative;
+  }
+  .zy-sym {
+    position: absolute;
+    left: 0;
+    right: 0.8mm;
+    font-size: 12pt;
+    line-height: 1;
+    text-align: center;
+    font-family: "DFKai-SB", "標楷體", serif;
+    color: #000;
+  }
+  .zy-sym.no-tone { right: 0; }
+  .zy-dot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    font-size: 4.5pt;
+    line-height: 1;
+    text-align: center;
+    font-family: "Microsoft JhengHei", "PMingLiU", sans-serif;
+    color: #000;
+  }
+  .zy-tone {
+    position: absolute;
+    left: 4.9mm;
+    font-size: 10pt;
+    line-height: 1;
+    font-family: "DFKai-SB", "標楷體", serif;
+    font-weight: bold;
+    color: #000;
+  }
+
+  @media print {
+    body { background: #fff; }
+    .layout { display: block; min-height: 0; }
+    aside.sidebar, aside.vocab-panel, .expand-fab { display: none !important; }
+    .workspace { padding: 0; display: block; overflow: visible; }
+    /* Right Worksheet Area */
+  main.preview-wrap { display: block; }
+    .sheet {
+      width: 100%;
+      padding: 0;
+      margin: 0;
+      box-shadow: none;
+      border-radius: 0;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-start;
+      page-break-after: always;
+    }
+    .sheet table.wb {
+      transform: scale(var(--print-scale, 0.90));
+      transform-origin: top right;
+    }
+    .sheet:last-child { page-break-after: auto; }
+    body.mode-custom table.wb td.cell-hidden { background: #fff !important; }
+
+    body.print-all-three .screen-only-sheet { display: none !important; }
+    body.print-all-three .print-only-sheets {
+      display: block !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="expand-fab" id="expandSidebarBtn" title="展開左側工具區">☰ 工具</button>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <span id="brandTitle">康軒二上 課文生字簿</span>
+      <button class="collapse-btn" id="collapseSidebarBtn" title="收合工具區">◀ 收合</button>
+    </div>
+
+    <div class="side-group">
+      <label class="side-label" for="semesterSelect">選擇版本 / 學期</label>
+      <select id="semesterSelect"></select>
+    </div>
+
+    <div class="side-group">
+      <label class="side-label" for="lessonSelect">選擇課文</label>
+      <select id="lessonSelect"></select>
+    </div>
+
+    <div class="side-group">
+      <span class="side-label">練習模式</span>
+      <div class="tabs" id="modeTabs">
+        <button data-mode="full" class="active">1. 完整版</button>
+        <button data-mode="zhuyin_only">2. 看注音寫國字</button>
+        <button data-mode="hanzi_only">3. 看國字寫注音</button>
+        <button data-mode="custom">4. 自訂挖空（點格子刪除）</button>
+      </div>
+    </div>
+
+    <div class="custom-tools" id="customTools">
+      <div class="custom-hint">點右側表格內的國字或注音格即可挖空／復原</div>
+      <div class="mini-btns">
+        <button class="mini-btn" id="btnHideVocabChar">挖空生字</button>
+        <button class="mini-btn" id="btnHideVocabZy">挖空注音</button>
+        <button class="mini-btn" id="btnResetCustom">全恢復</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="toggleVocabBtn">隱藏右側生字區</button>
+      <button class="btn primary" id="printCurrentBtn">下載／列印本版 PDF</button>
+      <button class="btn" id="printAllBtn">一次下載／列印前三版 (3頁)</button>
+    </div>
+
+    <div class="print-opts">
+      <div class="print-opts-head">
+        <span>列印調整</span>
+        <button class="link-reset" id="resetPrintOptsBtn" type="button">恢復預設</button>
+      </div>
+      <div class="opt-row">
+        <span>縮放</span>
+        <input type="range" id="printScaleInput" min="70" max="100" step="1" value="90">
+        <span class="opt-val" id="printScaleVal">90%</span>
+      </div>
+      <div class="opt-margins">
+        <label>上(mm)<input type="number" id="printTopInput" min="0" max="25" step="1" value="10"></label>
+        <label>右(mm)<input type="number" id="printRightInput" min="0" max="25" step="1" value="10"></label>
+      </div>
+    </div>
+
+    <div class="side-meta" id="sideMeta"></div>
+  </aside>
+
+  <div class="workspace">
+    <aside class="vocab-panel" id="vocabPanel"></aside>
+
+    <main class="preview-wrap">
+      <div class="sheet screen-only-sheet" id="sheetContainer"></div>
+      <div class="print-only-sheets" id="allThreeContainer"></div>
+    </main>
+  </div>
+</div>
+
+<script src="lessons_2a.js"></script>
+<script src="lessons_2b.js"></script>
+<script src="lessons_3a.js"></script>
+<script src="lessons_3b.js"></script>
+<script>
+const SEMESTERS = [
+  { id: "2a", label: "康軒 二上", short: "康軒二上", lessons: window.LESSONS_2A || [] },
+  { id: "2b", label: "康軒 二下", short: "康軒二下", lessons: window.LESSONS_2B || [] },
+  { id: "3a", label: "翰林 三上", short: "翰林三上", lessons: window.LESSONS_3A || [] },
+  { id: "3b", label: "翰林 三下", short: "翰林三下", lessons: window.LESSONS_3B || [] },
+];
+const PUNCT = new Set([..."，。、？！：；「」『』（）《》〈〉—…‧·﹁﹂﹃﹄︵︶︽︾︿﹀︱⋮"]);
+const VPUNCT = {"「":"﹁","」":"﹂","『":"﹃","』":"﹄","（":"︵","）":"︶","《":"︽","》":"︾","〈":"︿","〉":"﹀","—":"︱","…":"⋮"};
+
+const STATE_STORAGE_KEY = "wb_app_state_v1";
+const VALID_MODES = new Set(["full", "zhuyin_only", "hanzi_only", "custom"]);
+
+function loadAppState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STATE_STORAGE_KEY) || "null");
+    return raw && typeof raw === "object" ? raw : {};
+  } catch {
+    return {};
+  }
+}
+
+const savedState = loadAppState();
+const urlParams = new URLSearchParams(window.location.search);
+const initSemParam = urlParams.get("sem");
+const initLessonParam = urlParams.get("lesson");
+const hasUrlOverride = Boolean(initSemParam || initLessonParam);
+
+let currentSemesterId = SEMESTERS.some(s => s.id === initSemParam)
+  ? initSemParam
+  : (SEMESTERS.some(s => s.id === savedState.semesterId) ? savedState.semesterId : SEMESTERS[0].id);
+
+const initLessons = (SEMESTERS.find(s => s.id === currentSemesterId) || SEMESTERS[0]).lessons || [];
+let currentLessonId = initLessons[0]?.id || "";
+if (initLessonParam && initLessons.some(l => l.id === initLessonParam)) {
+  currentLessonId = initLessonParam;
+} else if (!initSemParam && savedState.lessonId && initLessons.some(l => l.id === savedState.lessonId)) {
+  currentLessonId = savedState.lessonId;
+}
+
+let currentMode = VALID_MODES.has(savedState.mode) ? savedState.mode : "full";
+let showVocabPanel = typeof savedState.showVocabPanel === "boolean" ? savedState.showVocabPanel : true;
+let sidebarCollapsed = typeof savedState.sidebarCollapsed === "boolean" ? savedState.sidebarCollapsed : false;
+const customState = {};
+if (savedState.custom && typeof savedState.custom === "object") {
+  Object.entries(savedState.custom).forEach(([k, v]) => {
+    if (!v || typeof v !== "object") return;
+    customState[k] = {
+      bodyChar: new Set(Array.isArray(v.bodyChar) ? v.bodyChar : []),
+      bodyZy: new Set(Array.isArray(v.bodyZy) ? v.bodyZy : []),
+      titleChar: new Set(Array.isArray(v.titleChar) ? v.titleChar : []),
+      titleZy: new Set(Array.isArray(v.titleZy) ? v.titleZy : []),
+    };
+  });
+}
+
+let skipSaveOnce = hasUrlOverride;
+
+function saveAppState() {
+  if (skipSaveOnce) {
+    skipSaveOnce = false;
+    return;
+  }
+  try {
+    const custom = {};
+    Object.entries(customState).forEach(([k, v]) => {
+      if (v.bodyChar.size || v.bodyZy.size || v.titleChar.size || v.titleZy.size) {
+        custom[k] = {
+          bodyChar: [...v.bodyChar],
+          bodyZy: [...v.bodyZy],
+          titleChar: [...v.titleChar],
+          titleZy: [...v.titleZy],
+        };
+      }
+    });
+    localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify({
+      semesterId: currentSemesterId,
+      lessonId: currentLessonId,
+      mode: currentMode,
+      showVocabPanel,
+      sidebarCollapsed,
+      custom,
+    }));
+  } catch {}
+}
+
+const brandTitle = document.getElementById("brandTitle");
+const semesterSelect = document.getElementById("semesterSelect");
+const lessonSelect = document.getElementById("lessonSelect");
+const customTools = document.getElementById("customTools");
+const toggleVocabBtn = document.getElementById("toggleVocabBtn");
+const collapseSidebarBtn = document.getElementById("collapseSidebarBtn");
+const expandSidebarBtn = document.getElementById("expandSidebarBtn");
+const sideMeta = document.getElementById("sideMeta");
+const dynamicPageStyle = document.getElementById("dynamicPageStyle");
+const printScaleInput = document.getElementById("printScaleInput");
+const printScaleVal = document.getElementById("printScaleVal");
+const printTopInput = document.getElementById("printTopInput");
+const printRightInput = document.getElementById("printRightInput");
+const resetPrintOptsBtn = document.getElementById("resetPrintOptsBtn");
+
+const DEFAULT_PRINT_OPTS = { scale: 90, top: 10, right: 10 };
+
+function loadPrintOpts() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("wb_print_opts_v2") || "null");
+    if (saved && typeof saved.scale === "number") return saved;
+  } catch {}
+  return { ...DEFAULT_PRINT_OPTS };
+}
+
+function applyPrintOpts(opts) {
+  const scale = Math.min(100, Math.max(70, Number(opts.scale) || 90));
+  const top = Math.min(25, Math.max(0, Number(opts.top ?? 10)));
+  const right = Math.min(25, Math.max(0, Number(opts.right ?? 10)));
+  printScaleInput.value = String(scale);
+  printScaleVal.textContent = `${scale}%`;
+  printTopInput.value = String(top);
+  printRightInput.value = String(right);
+  document.documentElement.style.setProperty("--print-scale", (scale / 100).toFixed(2));
+  dynamicPageStyle.textContent = `@page { size: A4 portrait; margin: ${top}mm ${right}mm 8mm 8mm; }`;
+  try {
+    localStorage.setItem("wb_print_opts_v2", JSON.stringify({ scale, top, right }));
+  } catch {}
+}
+
+applyPrintOpts(loadPrintOpts());
+
+[printScaleInput, printTopInput, printRightInput].forEach(el => {
+  el.addEventListener("input", () => {
+    applyPrintOpts({
+      scale: Number(printScaleInput.value),
+      top: Number(printTopInput.value),
+      right: Number(printRightInput.value),
+    });
+  });
+});
+
+resetPrintOptsBtn.addEventListener("click", () => {
+  applyPrintOpts({ ...DEFAULT_PRINT_OPTS });
+});
+const vocabPanel = document.getElementById("vocabPanel");
+const sheetContainer = document.getElementById("sheetContainer");
+const allThreeContainer = document.getElementById("allThreeContainer");
+
+function getSemester() {
+  return SEMESTERS.find(s => s.id === currentSemesterId) || SEMESTERS[0];
+}
+
+function getCustom(lessonId) {
+  const key = `${currentSemesterId}:${lessonId}`;
+  if (!customState[key]) {
+    customState[key] = {
+      bodyChar: new Set(),
+      bodyZy: new Set(),
+      titleChar: new Set(),
+      titleZy: new Set(),
+    };
+  }
+  return customState[key];
+}
+
+function normalizeZhuyin(z) {
+  let s = (z || "").trim().replace(/\u4e00/g, "\u3127");
+  if (!s) return "";
+  if (s.includes("˙")) s = "˙" + s.replace(/˙/g, "");
+  return s;
+}
+
+function splitZhuyin(z) {
+  const s = normalizeZhuyin(z);
+  if (!s) return ["", ""];
+  if (s.startsWith("˙")) return [s.slice(1), "˙"];
+  const last = s[s.length - 1];
+  if ("ˊˇˋ".includes(last)) return [s.slice(0, -1), last];
+  return [s, ""];
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function renderZhuyinHtml(zhuyin) {
+  const [bopo, tone] = splitZhuyin(zhuyin);
+  if (!bopo && !tone) return "";
+  const chars = [...bopo];
+  const n = chars.length;
+  let html = '<div class="zy-box">';
+  if (tone === "˙") {
+    let dotTop = 1.4, ys = [4.2, 8.8, 13.4];
+    if (n === 1) { dotTop = 4.6; ys = [8.0]; }
+    else if (n === 2) { dotTop = 2.8; ys = [5.6, 11.2]; }
+    html += `<div class="zy-dot" style="top:${dotTop}mm">●</div>`;
+    chars.forEach((c, idx) => {
+      html += `<div class="zy-sym no-tone" style="top:${ys[idx]}mm">${escapeHtml(c)}</div>`;
+    });
+    return html + "</div>";
+  }
+  let ys = [3.0, 7.8, 12.6];
+  if (n === 1) ys = [7.8];
+  else if (n === 2) ys = [5.0, 10.6];
+  const cls = tone ? "zy-sym" : "zy-sym no-tone";
+  chars.forEach((c, idx) => {
+    html += `<div class="${cls}" style="top:${ys[idx]}mm">${escapeHtml(c)}</div>`;
+  });
+  if (tone) {
+    const toneTop = (ys[ys.length - 1] - 0.2).toFixed(1);
+    html += `<div class="zy-tone" style="top:${toneTop}mm">${escapeHtml(tone)}</div>`;
+  }
+  return html + "</div>";
+}
+
+function resolveCellDisplay(lesson, mode) {
+  const cs = getCustom(lesson.id);
+  const body = lesson.items.map(([rawCh, rawZy], idx) => {
+    const ch = VPUNCT[rawCh] || rawCh;
+    const isPunct = PUNCT.has(ch);
+    let showCh = ch;
+    let showZy = isPunct ? "" : rawZy;
+    let hiddenCh = false;
+    let hiddenZy = false;
+
+    if (mode === "zhuyin_only") {
+      if (!isPunct) { showCh = ""; hiddenCh = true; }
+    } else if (mode === "hanzi_only") {
+      if (!isPunct) { showZy = ""; hiddenZy = true; }
+    } else if (mode === "custom") {
+      if (cs.bodyChar.has(idx)) { showCh = ""; hiddenCh = true; }
+      if (cs.bodyZy.has(idx)) { showZy = ""; hiddenZy = true; }
+    }
+    return { rawCh: ch, rawZy: isPunct ? "" : rawZy, showCh, showZy, hiddenCh, hiddenZy, isPunct };
+  });
+
+  const title = lesson.lesson_items.map(([rawCh, rawZy], row) => {
+    let showCh = rawCh;
+    let showZy = rawZy;
+    let hiddenCh = false;
+    let hiddenZy = false;
+    if (mode === "custom") {
+      if (cs.titleChar.has(row)) { showCh = ""; hiddenCh = true; }
+      if (cs.titleZy.has(row)) { showZy = ""; hiddenZy = true; }
+    }
+    return { rawCh, rawZy, showCh, showZy, hiddenCh, hiddenZy };
+  });
+
+  return { body, title };
+}
+
+function buildTableHtml(lesson, mode) {
+  const { body, title } = resolveCellDisplay(lesson, mode);
+  let rowsHtml = "";
+  for (let r = 0; r < 10; r++) {
+    const trCls = r === 4 ? ' class="mid-top"' : "";
+    let tds = "";
+    for (let pairIdx = 0; pairIdx < 5; pairIdx++) {
+      const readingCol = 4 - pairIdx;
+      const itemIdx = readingCol * 10 + r;
+      if (itemIdx < body.length) {
+        const cell = body[itemIdx];
+        const chCls = "big editable-cell" + (cell.hiddenCh ? " cell-hidden" : "");
+        const zyCls = "zh" + (cell.rawZy ? " editable-cell" : "") + (cell.hiddenZy ? " cell-hidden" : "");
+        const chAttr = ` data-kind="bodyChar" data-idx="${itemIdx}"`;
+        const zyAttr = cell.rawZy ? ` data-kind="bodyZy" data-idx="${itemIdx}"` : "";
+        tds += `<td class="${chCls}"${chAttr}>${escapeHtml(cell.showCh)}</td>`;
+        tds += `<td class="${zyCls}"${zyAttr}>${renderZhuyinHtml(cell.showZy)}</td>`;
+      } else {
+        tds += `<td class="big"></td><td class="zh"></td>`;
+      }
+    }
+    const tCell = title[r] || { rawCh: "", rawZy: "", showCh: "", showZy: "", hiddenCh: false, hiddenZy: false };
+    const tChCls = "big" + (tCell.rawCh ? " editable-cell" : "") + (tCell.hiddenCh ? " cell-hidden" : "");
+    const tZyCls = "zh" + (tCell.rawZy ? " editable-cell" : "") + (tCell.hiddenZy ? " cell-hidden" : "");
+    const tChAttr = tCell.rawCh ? ` data-kind="titleChar" data-idx="${r}"` : "";
+    const tZyAttr = tCell.rawZy ? ` data-kind="titleZy" data-idx="${r}"` : "";
+    tds += `<td class="${tChCls}"${tChAttr}>${escapeHtml(tCell.showCh)}</td>`;
+    tds += `<td class="${tZyCls}"${tZyAttr}>${renderZhuyinHtml(tCell.showZy)}</td>`;
+    rowsHtml += `<tr${trCls}>${tds}</tr>`;
+  }
+  return `<table class="wb">${rowsHtml}</table>`;
+}
+
+function getLesson() {
+  const lessons = getSemester().lessons;
+  return lessons.find(l => l.id === currentLessonId) || lessons[0];
+}
+
+function renderVocabPanel(lesson) {
+  const usedSet = new Set([
+    ...lesson.items.map(([ch]) => ch),
+    ...lesson.lesson_items.map(([ch]) => ch),
+  ]);
+  const totalVocab = lesson.core_vocab.length;
+  const usedCount = lesson.core_vocab.filter(w => usedSet.has(w)).length;
+  const pct = totalVocab ? Math.round((usedCount / totalVocab) * 100) : 0;
+
+  const cellsHtml = lesson.core_vocab.map(w => {
+    const isUsed = usedSet.has(w);
+    const cls = isUsed ? "vocab-cell used" : "vocab-cell unused";
+    const title = isUsed ? "本篇精簡文章已用到" : "本篇精簡文章未用到";
+    return `<div class="${cls}" title="${title}">${escapeHtml(w)}</div>`;
+  }).join("");
+
+  vocabPanel.innerHTML = `
+    <div class="vocab-head">
+      <div class="vocab-title">本課全部生字（${totalVocab} 字）</div>
+      <div class="vocab-sub">
+        <span class="badge">已收錄 ${usedCount}/${totalVocab}（${pct}%）</span>
+      </div>
+      <div class="vocab-legend">
+        <span class="leg-item"><i class="leg-dot used"></i>已用到</span>
+        <span class="leg-item"><i class="leg-dot unused"></i>未用到</span>
+      </div>
+    </div>
+    <div class="vocab-grid">${cellsHtml}</div>
+  `;
+}
+
+function render() {
+  const sem = getSemester();
+  const lesson = getLesson();
+  if (!lesson) return;
+  const modeNames = {
+    full: "1_完整版",
+    zhuyin_only: "2_看注音寫國字",
+    hanzi_only: "3_看國字寫注音",
+    custom: "4_自訂挖空"
+  };
+  brandTitle.textContent = `${sem.short} 課文生字簿`;
+  document.title = `${sem.short}_${lesson.label}_${lesson.title}_${modeNames[currentMode]}`;
+  document.body.classList.toggle("mode-custom", currentMode === "custom");
+  customTools.classList.toggle("visible", currentMode === "custom");
+
+  const bodyCols = Math.ceil(lesson.items.length / 10);
+  const totalCols = bodyCols + 1;
+  sideMeta.innerHTML = `
+    <strong style="color:var(--text)">${escapeHtml(lesson.label)}《${escapeHtml(lesson.title)}》</strong>
+    <span class="badge">${lesson.items.length} 格（含標題共 ${totalCols} 行）</span>
+  `;
+
+  document.body.classList.toggle("sidebar-collapsed", sidebarCollapsed);
+  vocabPanel.classList.toggle("hidden", !showVocabPanel);
+  toggleVocabBtn.textContent = showVocabPanel ? "隱藏右側生字區" : "顯示右側生字區";
+  toggleVocabBtn.classList.toggle("toggle-active", !showVocabPanel);
+  document.querySelectorAll("#modeTabs button").forEach(b => b.classList.toggle("active", b.dataset.mode === currentMode));
+
+  renderVocabPanel(lesson);
+  sheetContainer.innerHTML = buildTableHtml(lesson, currentMode);
+  saveAppState();
+}
+
+collapseSidebarBtn.addEventListener("click", () => {
+  sidebarCollapsed = true;
+  render();
+});
+
+expandSidebarBtn.addEventListener("click", () => {
+  sidebarCollapsed = false;
+  render();
+});
+
+toggleVocabBtn.addEventListener("click", () => {
+  showVocabPanel = !showVocabPanel;
+  render();
+});
+
+function populateLessonSelect() {
+  const lessons = getSemester().lessons;
+  lessonSelect.innerHTML = "";
+  lessons.forEach(l => {
+    const opt = document.createElement("option");
+    opt.value = l.id;
+    opt.textContent = `${l.label}　${l.title}`;
+    lessonSelect.appendChild(opt);
+  });
+  if (!lessons.some(l => l.id === currentLessonId)) {
+    currentLessonId = lessons[0] ? lessons[0].id : "";
+  }
+  lessonSelect.value = currentLessonId;
+}
+
+SEMESTERS.forEach(s => {
+  const opt = document.createElement("option");
+  opt.value = s.id;
+  opt.textContent = s.label;
+  semesterSelect.appendChild(opt);
+});
+semesterSelect.value = currentSemesterId;
+populateLessonSelect();
+
+semesterSelect.addEventListener("change", () => {
+  currentSemesterId = semesterSelect.value;
+  const lessons = getSemester().lessons;
+  currentLessonId = lessons[0] ? lessons[0].id : "";
+  populateLessonSelect();
+  render();
+});
+
+lessonSelect.addEventListener("change", () => {
+  currentLessonId = lessonSelect.value;
+  render();
+});
+
+document.getElementById("modeTabs").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-mode]");
+  if (!btn) return;
+  currentMode = btn.dataset.mode;
+  document.querySelectorAll("#modeTabs button").forEach(b => b.classList.toggle("active", b === btn));
+  render();
+});
+
+sheetContainer.addEventListener("click", e => {
+  if (currentMode !== "custom") return;
+  const td = e.target.closest("td[data-kind]");
+  if (!td) return;
+  const lesson = getLesson();
+  if (!lesson) return;
+  const cs = getCustom(lesson.id);
+  const kind = td.dataset.kind;
+  const idx = Number(td.dataset.idx);
+  const set = cs[kind];
+  if (!set) return;
+  if (set.has(idx)) set.delete(idx);
+  else set.add(idx);
+  render();
+});
+
+document.getElementById("btnHideVocabChar").addEventListener("click", () => {
+  const lesson = getLesson();
+  if (!lesson) return;
+  const cs = getCustom(lesson.id);
+  const vocab = new Set(lesson.core_vocab);
+  cs.bodyChar.clear();
+  lesson.items.forEach(([ch], idx) => {
+    if (vocab.has(ch)) cs.bodyChar.add(idx);
+  });
+  render();
+});
+
+document.getElementById("btnHideVocabZy").addEventListener("click", () => {
+  const lesson = getLesson();
+  if (!lesson) return;
+  const cs = getCustom(lesson.id);
+  const vocab = new Set(lesson.core_vocab);
+  cs.bodyZy.clear();
+  lesson.items.forEach(([ch], idx) => {
+    if (vocab.has(ch)) cs.bodyZy.add(idx);
+  });
+  render();
+});
+
+document.getElementById("btnResetCustom").addEventListener("click", () => {
+  const lesson = getLesson();
+  if (!lesson) return;
+  const cs = getCustom(lesson.id);
+  cs.bodyChar.clear();
+  cs.bodyZy.clear();
+  cs.titleChar.clear();
+  cs.titleZy.clear();
+  render();
+});
+
+document.getElementById("printCurrentBtn").addEventListener("click", () => {
+  document.body.classList.remove("print-all-three");
+  window.print();
+});
+
+document.getElementById("printAllBtn").addEventListener("click", () => {
+  const sem = getSemester();
+  const lesson = getLesson();
+  if (!lesson) return;
+  const origTitle = document.title;
+  document.title = `${sem.short}_${lesson.label}_${lesson.title}_三種版本`;
+  allThreeContainer.innerHTML = ["full", "zhuyin_only", "hanzi_only"]
+    .map(m => `<div class="sheet">${buildTableHtml(lesson, m)}</div>`)
+    .join("");
+  document.body.classList.add("print-all-three");
+  window.print();
+  setTimeout(() => {
+    document.body.classList.remove("print-all-three");
+    document.title = origTitle;
+  }, 500);
+});
+
+render();
+</script>
+</body>
+</html>
